@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Spam Detector – Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-brand">
+                <span class="logo-icon">🛡️</span>
+                <span class="logo-text">Smart Spam Detector</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link active">Home</a>
+                <a href="{{ url_for('history') }}" class="nav-link">History</a>
+                <a href="{{ url_for('about') }}" class="nav-link">About</a>
+                <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle Dark Mode">
+                    <span class="theme-icon">🌙</span>
+                    <span class="theme-label">Dark</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <span class="badge-pill">100% Offline • Local Machine Learning</span>
+            <h1>Detect Email Spam in Seconds</h1>
+            <p class="hero-subtitle">
+                Paste any email message below to classify it as <strong>Spam</strong> or <strong>Not Spam</strong> using
+                a locally trained Multinomial Naive Bayes model. No data ever leaves your computer.
+            </p>
+        </section>
+
+        <!-- Warning if model is missing -->
+        {% if not model_ready %}
+        <div class="alert alert-warning">
+            <strong>Model not found:</strong> Run <code>python train_model.py</code> in your terminal to train and save
+            the local model before checking emails.
+        </div>
+        {% endif %}
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="alert alert-danger">
+            <span>⚠️</span> {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- Detection Card -->
+        <section class="card detection-card">
+            <form id="spam-form" action="{{ url_for('predict') }}" method="POST">
+                <label for="email_content" class="form-label">Email Content</label>
+                <textarea id="email_content" name="email_content" rows="8"
+                    placeholder="Paste or type the full email message here..."
+                    required>{{ email_text if email_text else '' }}</textarea>
+
+                <div class="form-actions">
+                    <button type="submit" id="check-btn" class="btn btn-primary">
+                        <span class="btn-text">Check Email</span>
+                        <span class="spinner" id="loading-spinner" style="display: none;"></span>
+                    </button>
+                    <button type="button" id="clear-btn" class="btn btn-secondary">Clear Input</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Prediction Result Card -->
+        {% if result %}
+        <section class="card result-card {{ 'result-spam' if result == 'SPAM' else 'result-ham' }}">
+            <div class="result-header">
+                <div class="result-icon">
+                    {% if result == 'SPAM' %}⚠️{% else %}✅{% endif %}
+                </div>
+                <div>
+                    <h2 class="result-title">
+                        {% if result == 'SPAM' %}SPAM DETECTED{% else %}NOT SPAM (HAM){% endif %}
+                    </h2>
+                    <p class="result-subtitle">
+                        {% if result == 'SPAM' %}
+                        This message exhibits strong patterns associated with spam or unwanted emails.
+                        {% else %}
+                        This message appears safe and consistent with legitimate emails.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <span class="metric-label">Prediction Result</span>
+                    <span class="metric-value">{{ result }}</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Model Confidence Score</span>
+                    <span class="metric-value">{{ confidence }}%</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-label">Spam Probability (Model Score)</span>
+                    <span class="metric-value">{{ spam_probability }}%</span>
+                </div>
+            </div>
+
+            <div class="progress-wrapper">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill {{ 'fill-spam' if result == 'SPAM' else 'fill-ham' }}"
+                        style="width: {{ spam_probability }}"></div>
+                </div>
+                <div class="progress-labels">
+                    <span>0% (Not Spam)</span>
+                    <span>100% (Spam)</span>
+                </div>
+            </div>
+
+            <div class="result-footer">
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">Analyze Another Email</a>
+                <a href="{{ url_for('history') }}" class="btn btn-outline">View History</a>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <p>Smart Spam Detector • Running locally with Python, Flask, Scikit-learn & SQLite</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

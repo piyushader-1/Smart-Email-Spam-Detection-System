@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History – Smart Spam Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-brand">
+                <span class="logo-icon">🛡️</span>
+                <span class="logo-text">Smart Spam Detector</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('history') }}" class="nav-link active">History</a>
+                <a href="{{ url_for('about') }}" class="nav-link">About</a>
+                <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle Dark Mode">
+                    <span class="theme-icon">🌙</span>
+                    <span class="theme-label">Dark</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="page-header">
+            <div>
+                <h1>Prediction History</h1>
+                <p class="subtitle">All analyzed emails stored locally in SQLite.</p>
+            </div>
+            {% if records %}
+            <form action="{{ url_for('clear_history') }}" method="POST" onsubmit="return confirmClearHistory();">
+                <button type="submit" class="btn btn-danger">Clear All History</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert {{ 'alert-success' if category == 'success' else 'alert-danger' }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Search & Filter Bar -->
+        <section class="card filter-card">
+            <form method="GET" action="{{ url_for('history') }}" class="filter-form">
+                <input type="text" name="search" placeholder="Search email content..." value="{{ search_query }}"
+                    class="search-input">
+                <select name="filter" class="filter-select">
+                    <option value="ALL" {% if filter_type=='ALL' %}selected{% endif %}>All Results</option>
+                    <option value="SPAM" {% if filter_type=='SPAM' %}selected{% endif %}>Spam Only</option>
+                    <option value="NOT SPAM" {% if filter_type=='NOT SPAM' %}selected{% endif %}>Not Spam Only</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{{ url_for('history') }}" class="btn btn-secondary">Reset</a>
+            </form>
+        </section>
+
+        <!-- History Table -->
+        <section class="card table-card">
+            {% if records %}
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Email Content</th>
+                            <th>Result</th>
+                            <th>Confidence</th>
+                            <th>Date & Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in records %}
+                        <tr>
+                            <td>#{{ row.id }}</td>
+                            <td class="email-cell" title="{{ row.email_content }}">
+                                {{ row.email_content[:120] }}{% if row.email_content|length > 120 %}...{% endif %}
+                            </td>
+                            <td>
+                                <span
+                                    class="status-badge {{ 'badge-spam' if row.prediction == 'SPAM' else 'badge-ham' }}">
+                                    {{ row.prediction }}
+                                </span>
+                            </td>
+                            <td>{{ row.confidence }}%</td>
+                            <td class="date-cell">{{ row.timestamp }}</td>
+                            <td>
+                                <form action="{{ url_for('delete_record', record_id=row.id) }}" method="POST"
+                                    onsubmit="return confirm('Delete this record?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No records found</h3>
+                <p>Analyze an email on the home page to see your prediction history here.</p>
+                <a href="{{ url_for('home') }}" class="btn btn-primary">Check an Email</a>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Smart Spam Detector • Local SQLite Storage</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

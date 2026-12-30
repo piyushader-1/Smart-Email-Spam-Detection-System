@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About – Smart Spam Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-brand">
+                <span class="logo-icon">🛡️</span>
+                <span class="logo-text">Smart Spam Detector</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('history') }}" class="nav-link">History</a>
+                <a href="{{ url_for('about') }}" class="nav-link active">About</a>
+                <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle Dark Mode">
+                    <span class="theme-icon">🌙</span>
+                    <span class="theme-label">Dark</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <h1>About Smart Spam Detector</h1>
+            <p class="hero-subtitle">
+                A privacy-first, offline machine learning web application built to classify emails accurately right on
+                your local computer.
+            </p>
+        </section>
+
+        <div class="about-grid">
+            <section class="card about-card">
+                <h2>What is Email Spam Detection?</h2>
+                <p>
+                    Email spam detection is the automated process of identifying unsolicited, promotional, phishing, or
+                    malicious messages ("Spam") and separating them from legitimate communications ("Ham"). It protects
+                    users from scams, saves time, and keeps inboxes clean.
+                </p>
+            </section>
+
+            <section class="card about-card">
+                <h2>How Does This System Work?</h2>
+                <ol class="about-list">
+                    <li><strong>Input:</strong> You paste an email into the dashboard and click <em>Check Email</em>.
+                    </li>
+                    <li><strong>Preprocessing:</strong> The Flask backend removes URLs, punctuation, and extra spaces.
+                    </li>
+                    <li><strong>Vectorization:</strong> The saved <strong>TF-IDF Vectorizer</strong> converts words into
+                        numerical importance scores.</li>
+                    <li><strong>Classification:</strong> The trained model predicts <em>SPAM</em> or <em>NOT SPAM</em>
+                        with a confidence score.</li>
+                    <li><strong>Storage:</strong> The result is saved locally in an SQLite database for future review.
+                    </li>
+                </ol>
+            </section>
+
+            <section class="card about-card">
+                <h2>Machine Learning Algorithm</h2>
+                <p>
+                    This project uses <strong>Multinomial Naive Bayes</strong> paired with <strong>TF-IDF (Term
+                        Frequency–Inverse Document Frequency)</strong>. Multinomial Naive Bayes is a fast, reliable
+                    probabilistic classifier widely used for text classification tasks like spam filtering.
+                </p>
+            </section>
+
+            <section class="card about-card">
+                <h2>Technologies Used</h2>
+                <ul class="about-list">
+                    <li><strong>Backend:</strong> Python & Flask</li>
+                    <li><strong>Machine Learning:</strong> Scikit-learn, Pandas, NumPy, Joblib</li>
+                    <li><strong>Database:</strong> SQLite (local file storage)</li>
+                    <li><strong>Frontend:</strong> HTML5, CSS3, Vanilla JavaScript</li>
+                </ul>
+            </section>
+        </div>
+
+        <section class="card about-card advantages-card">
+            <h2>Key Advantages</h2>
+            <div class="advantages-grid">
+                <div class="adv-item">🔒 <strong>100% Offline & Private</strong><br>No external APIs or cloud servers
+                    are used.</div>
+                <div class="adv-item">⚡ <strong>Fast Predictions</strong><br>Lightweight Naive Bayes returns results
+                    instantly.</div>
+                <div class="adv-item">💾 <strong>Local History</strong><br>Search, filter, and manage past checks in
+                    SQLite.</div>
+                <div class="adv-item">🌓 <strong>Modern UI</strong><br>Responsive SaaS layout with persistent Dark Mode.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Smart Spam Detector • Running locally with Python, Flask, Scikit-learn & SQLite</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
